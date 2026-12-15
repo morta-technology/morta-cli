@@ -1,0 +1,44 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "morta-cli"
+version = "1.0.0"
+description = "Command line interface for the Morta API"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+dependencies = [
+    "click>=8.1",
+    "rich>=13.7",
+    "httpx>=0.27",
+    "keyring>=25",
+    "platformdirs>=4",
+    "tomli>=2; python_version<'3.11'",
+    "tomli-w>=1",
+    "mcp>=2.3,<3",
+    "pyyaml>=6",
+]
+
+[project.optional-dependencies]
+build = ["pyyaml>=6"]
+dev = ["pytest", "pytest-cov", "respx", "pyyaml"]
+
+[project.scripts]
+morta = "morta_cli.app:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/morta_cli"]
+artifacts = [
+    "src/morta_cli/_manifest.json",
+    "src/morta_cli/_build_info.json",
+    "src/morta_cli/skill/**",
+]
+
+[tool.hatch.build.targets.sdist]
+exclude = ["evals"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+norecursedirs = [".*", "dist", "*.egg", "venv", "node_modules"]

@@ -1,0 +1,13 @@
+{
+  "name": "morta",
+  "displayName": "Morta",
+  "description": "Read and change Morta Hubs, Tables, Views and Documents from Claude Code: the Morta skill, and the morta mcp server's tools. Needs the morta command line installed and signed in (morta login).",
+  "author": {
+    "name": "Morta",
+    "email": "support@morta.io",
+    "url": "https://morta.io"
+  },
+  "homepage": "https://morta.io",
+  "license": "Apache-2.0",
+  "keywords": ["morta", "construction", "tables", "mcp"]
+}

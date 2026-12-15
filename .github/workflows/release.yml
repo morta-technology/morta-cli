@@ -1,0 +1,171 @@
+name: Release
+
+# Runs when Morta's release process publishes a GitHub release of this repository
+# (see infra/octopus/api-docs-and-sdk/publish-cli.sh in the Morta monorepo):
+#   package   builds the sdist and wheel                      (read-only)
+#   pypi      publishes them to PyPI by trusted publishing    (the only job that can mint a PyPI token)
+#   binaries  builds the standalone program for each platform (read-only)
+#   release   attaches the programs, VERSION and SHA256SUMS to the release, then makes it the latest (if highest)
+#             (the only job that can write to the repository)
+# Building never holds a credential, so a build tool that is compromised can't publish or upload. Every build
+# tool and dependency is installed at the version build-constraints.txt pins, and the jobs that hold a
+# credential pin their actions by commit.
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install --constraint build-constraints.txt build
+      # PIP_CONSTRAINT reaches the isolated environment build installs hatchling into.
+      - run: PIP_CONSTRAINT="$PWD/build-constraints.txt" python -m build
+      - name: Check the package is the release's version
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          set -euo pipefail
+          for built in dist/*; do
+            case "$built" in
+              dist/morta_cli-"${TAG#v}"-*.whl | dist/morta_cli-"${TAG#v}".tar.gz) ;;
+              *)
+                echo "::error::$built is not version ${TAG#v}, the release's."
+                exit 1
+                ;;
+            esac
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+  pypi:
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Settings > Environments > pypi is limited to v* tags.
+    environment: pypi
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: dist
+          path: dist/
+      # Pinned by commit: this job can publish to the project.
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+
+  binaries:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-14
+            platform: darwin-arm64
+            extension: ''
+          # macos-13 was retired by GitHub in December 2025; macos-15-intel is its Intel replacement.
+          - os: macos-15-intel
+            platform: darwin-x64
+            extension: ''
+          - os: ubuntu-24.04
+            platform: linux-x64
+            extension: ''
+          - os: ubuntu-24.04-arm
+            platform: linux-arm64
+            extension: ''
+          - os: windows-latest
+            platform: windows-x64
+            extension: '.exe'
+    defaults:
+      run:
+        shell: bash
+    env:
+      EXTENSION: ${{ matrix.extension }}
+      PROGRAM: morta-${{ matrix.platform }}${{ matrix.extension }}
+      TAG: ${{ github.event.release.tag_name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: |
+          PIP_CONSTRAINT="$PWD/build-constraints.txt" python -m pip install --constraint build-constraints.txt . pyinstaller
+      - run: python -m PyInstaller --noconfirm morta.spec
+      - name: Name the program for its platform
+        run: mv "dist/morta$EXTENSION" "$PROGRAM"
+      - name: Smoke test the program
+        run: |
+          set -euo pipefail
+          chmod +x "./$PROGRAM"
+          reported="$("./$PROGRAM" --version)"
+          if [[ "$reported" != "morta-cli ${TAG#v}" ]]; then
+            echo "::error::$PROGRAM reports '$reported', not 'morta-cli ${TAG#v}'."
+            exit 1
+          fi
+          "./$PROGRAM" commands --json | python -c "import json,sys; assert len(json.load(sys.stdin)) > 100"
+      # The MCP server is what Claude Desktop, Claude Code and Codex start: initialise it and list its tools.
+      - name: Smoke test the program's MCP server
+        run: python .github/scripts/mcp-smoke.py "./$PROGRAM"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: program-${{ matrix.platform }}
+          path: ${{ env.PROGRAM }}
+          if-no-files-found: error
+
+  release:
+    needs: binaries
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.event.release.tag_name }}
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: program-*
+          merge-multiple: true
+          path: programs
+      - name: Attach the programs, VERSION and SHA256SUMS, then make this the latest release if it is the highest
+        run: |
+          set -euo pipefail
+          cd programs
+          if [[ "$(find . -type f | wc -l)" -ne 5 ]]; then
+            echo "::error::Expected 5 programs, found: $(find . -type f | tr '\n' ' ')"
+            exit 1
+          fi
+          # `morta update` reads the version here, and checks this file against SHA256SUMS like a program.
+          printf '%s\n' "${TAG#v}" > VERSION
+          sha256sum morta-* VERSION > SHA256SUMS
+          cat SHA256SUMS
+          gh release upload "$TAG" morta-* VERSION --clobber --repo "$GITHUB_REPOSITORY"
+          # SHA256SUMS last, so a release that has it has every program.
+          gh release upload "$TAG" SHA256SUMS --clobber --repo "$GITHUB_REPOSITORY"
+          # Created as not-latest, so morta.io/cli/download never points at a release without programs.
+          # Re-running an older release's workflow must not make it the latest (morta update would
+          # then be offered an older program), so only the highest version is marked.
+          highest="$(gh release list --repo "$GITHUB_REPOSITORY" --limit 1000 --json tagName --jq '.[].tagName' \
+            | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1)"
+          if [[ "$highest" == "$TAG" ]]; then
+            gh release edit "$TAG" --latest --repo "$GITHUB_REPOSITORY"
+          else
+            echo "::notice::$TAG is not the highest release ($highest), so it is not marked latest."
+          fi

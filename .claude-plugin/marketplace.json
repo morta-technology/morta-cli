@@ -1,0 +1,19 @@
+{
+  "name": "morta",
+  "description": "Morta for Claude Code: the Morta skill and the Morta MCP server.",
+  "owner": {
+    "name": "Morta",
+    "email": "support@morta.io",
+    "url": "https://morta.io"
+  },
+  "plugins": [
+    {
+      "name": "morta",
+      "source": "./plugin",
+      "description": "Read and change Morta Hubs, Tables, Views and Documents from Claude Code. Needs the morta command line installed and signed in (morta login).",
+      "homepage": "https://morta.io",
+      "license": "Apache-2.0",
+      "keywords": ["morta", "construction", "tables", "mcp"]
+    }
+  ]
+}
