@@ -4,7 +4,7 @@ from typing import Any
 
 import click
 
-from morta_cli import context, paging, urls
+from morta_cli import body, context, paging
 from morta_cli.manifest import BodyField, Operation, Param
 
 PATH, QUERY, BODY = "p_", "q_", "b_"
@@ -176,12 +176,11 @@ def collect(op: Operation, kwargs: dict[str, Any]) -> tuple[dict[str, str], dict
         value = kwargs.get(dest(QUERY, param.name))
         if param.location == "query" and value is not None and value != ():
             query[param.name] = _query_value(param, value)
-    body = {f.name: _body_value(f.name, kwargs.get(dest(BODY, f.name))) for f in op.body_fields}
-    return path, query, body
+    fields = {f.name: _body_value(f.name, kwargs.get(dest(BODY, f.name))) for f in op.body_fields}
+    return path, query, fields
 
 
 def _body_value(name: str, value: Any) -> Any:
-    """A body field's value, with a Morta link given for an ID field (`projectId`, `sourceTableId`) swapped for
-    the ID the field wants, as path arguments are; anything else passes through."""
-    param = urls.id_param_of_field(name)
-    return urls.resolve_id(param, value) if param and isinstance(value, str) else value
+    """A body field's value, with a Morta link given for an ID field (`projectId`, `viewIds`) swapped for the ID
+    the field wants, as in `--data`; anything else passes through."""
+    return body.link_to_id(name, value)

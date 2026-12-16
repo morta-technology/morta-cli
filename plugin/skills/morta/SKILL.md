@@ -48,7 +48,8 @@ IDs are UUIDs. Users usually paste links copied from the browser:
 Older links say `/project/` and `/process/`; they work too. A link to any other Morta page is refused with exit
 code 2. Paste a link as an argument or flag wherever a command wants an ID (`--project-id` and other ID
 flags included): the CLI takes the ID it needs from it (a `/table/.../view/...` link gives a table ID or a view
-ID, whichever the command wants). JSON given with `--data` is sent as written, so put bare IDs in it, not links.
+ID, whichever the command wants). Inside `--data` JSON a link works too, under a key that holds an ID
+(`projectId`, `sourceTableId`, `viewIds`, at any depth); a link under any other key is sent as written.
 To find out what a link is, and its IDs, run `morta open <link>`: it prints its kind, name and IDs.
 
 ## Regions
@@ -71,8 +72,8 @@ morta describe table views                  # what a group holds
 
 Commands that send a body take `--data` with JSON: a string or `@file.json` (`-` reads stdin, which needs a
 pipe; write a file instead). Flags for single fields of the body (such as `--name`) are merged over it.
-Only the flags take links: IDs inside `--data` must be bare IDs. `body_schema` in `morta describe` shows
-the fields; they are camelCase.
+A link under an ID key in `--data` becomes the ID, as with the flags. `body_schema` in `morta describe`
+shows the fields; they are camelCase.
 
 ## Rules for running commands
 
@@ -84,7 +85,8 @@ the fields; they are camelCase.
 2. **Trim output** with `--fields`, e.g. `morta user hubs list --fields name,publicId`. Dotted paths
    work (`--fields name,owner.name`). Progress and notes go to stderr as `{"note": "..."}` lines.
 3. **Errors** are one JSON object on stderr: `{"error": {"code", "status", "message", "hint"}}`. Read the
-   `hint`; it says what to do next. Exit codes:
+   `hint`; it says what to do next. A refused request (exit 8) can also carry `errors`, the API's list of
+   `{"attribute", "messages"}`, one for each field it refused. Exit codes:
 
    | Exit | Meaning |
    | --- | --- |
@@ -110,9 +112,10 @@ the fields; they are camelCase.
 6. **Destructive commands** (delete, truncate, remove, revoke, permanently delete) refuse to run without
    `--yes` and exit 2 with `Refusing to run without confirmation`. Add `--yes` only when the user has asked
    for that deletion, naming what goes. Never add it just to get past the refusal. Delete by row ID, never by
-   truncating a Table, unless truncating is what they asked for. Commands that create an API key or show a
-   Hub's secrets (`morta hub secrets list`) are refused the same way: their output holds a secret, so add
-   `--yes` only when the user asked to see it.
+   truncating a Table, unless truncating is what they asked for. Commands that create an API key, show a
+   Hub's secrets (`morta hub secrets list`) or show its webhooks (`morta hub get-notifications`,
+   `morta hub get-sent-notifications`, whose custom headers can hold credentials) are refused the same way:
+   their output holds a secret, so add `--yes` only when the user asked to see it.
 7. **Column names, not IDs, in row data.** `rowData`, `--filter`, `--sort`, import headers and upsert
    columns all use column names, spelled as in Morta. Commands that change a column itself
    (`morta table column update`) take the column's ID: get it from
@@ -132,7 +135,7 @@ the fields; they are camelCase.
 `morta mcp` runs Morta as an MCP server for Claude Desktop, Claude Code, Codex or any MCP client, signed in as
 the CLI is. Its tools: `whoami`, `list_hubs`, `list_hub_resources`, `get_rows`, `add_or_update_rows`,
 `open_url`, `find_command`, `describe_command` and `run_command` (any other command; it refuses destructive
-ones, and those that create an API key or show a Hub's secrets, until the user has agreed). `get_rows` and
+ones, and those that create an API key or show a Hub's secrets or webhooks, until the user has agreed). `get_rows` and
 `run_command` return 100 rows unless asked for more (at most 1,000), and say when there are more. `morta setup`
 gives Claude Code and Codex this skill and the server, and Claude Desktop the server only. If these tools are available to you, they act for the same account as the CLI, so use
 whichever is to hand; the rules above apply to both.
@@ -148,3 +151,8 @@ whichever is to hand; the rules above apply to both.
 - update or delete particular rows
 - create a Hub, a Table with columns, and a View
 - export a Table or View
+- write select and multi-select values
+- colour a View's rows
+- set up a webhook
+- find a template and make a Document or Hub from it
+- send a request to a source system such as Procore (a passthrough), for example to create a placeholder there

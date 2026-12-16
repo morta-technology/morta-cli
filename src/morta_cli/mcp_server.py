@@ -68,7 +68,9 @@ def _ok(data: Any, *, is_error: bool = False, notes: list[str] | None = None) ->
 def _fail(err: errors.CliError, extra: dict[str, Any] | None = None) -> mcp_types.CallToolResult:
     """The error object as agent mode prints it, with `extra` beside it."""
     if err.exit_code == 5:
-        err = errors.CliError(err.code, err.exit_code, err.message, status=err.status, hint=_SIGN_IN_HINT)
+        err = errors.CliError(
+            err.code, err.exit_code, err.message, status=err.status, hint=_SIGN_IN_HINT, field_errors=err.field_errors
+        )
     return _ok({**output.error_payload(err), **(extra or {})}, is_error=True)
 
 
@@ -173,6 +175,8 @@ def _needs_confirmation(op: Operation) -> str | None:
         return f"{op.summary.rstrip('.?') or 'this'} changes or removes data"
     if sensitive.mints_credential(op):
         return "this creates an API key, and its secret would come back to you"
+    if sensitive.reveals_webhook_headers(op):
+        return "this shows the Hub's webhooks with their custom headers, which can hold the receiver's credentials"
     if sensitive.reveals_secret(op):
         return "this shows a Hub's secrets, and their values would come back to you"
     return None
@@ -316,7 +320,7 @@ class _Tools:
         command is its words, e.g. "table column create". arguments name its path values, e.g. {"table_id": "..."}
         (a Morta link works for an ID); options and body are as describe_command shows them. A command that changes or deletes data is refused
         until the user has agreed: ask them, then repeat the call with confirm=true; so is one that creates an API
-        key or shows a Hub's secrets. Paged results stop at options.limit (100 by default, at most 1000); other
+        key or shows a Hub's secrets or webhooks. Paged results stop at options.limit (100 by default, at most 1000); other
         lists come whole unless options.limit is given.
         """
         manifest = self._manifest()
@@ -392,7 +396,7 @@ def _stopped(err: import_cmd.PartialImport) -> errors.CliError:
         "they are already in the table."
     )
     hint = err.hint or "To send the rest safely, use upsert_on with a column that identifies each row"
-    return errors.CliError(err.code, err.exit_code, message, status=err.status, hint=hint)
+    return errors.CliError(err.code, err.exit_code, message, status=err.status, hint=hint, field_errors=err.field_errors)
 
 
 def quiet(ctx: Ctx) -> Ctx:

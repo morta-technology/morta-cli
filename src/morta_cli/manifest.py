@@ -5,7 +5,7 @@ import json
 import pathlib
 from typing import Any, Literal, Optional
 
-Paging = Literal["token", "nextPageToken", "page_size", "page_perpage"]
+Paging = Literal["nextPageToken", "page_size", "page_perpage"]
 
 
 @dataclasses.dataclass

@@ -159,8 +159,6 @@ def _enum(schema: dict[str, Any]) -> Optional[list[str]]:
 
 
 def _paging(query: set[str]) -> Optional[runtime.Paging]:
-    if "next_page_token" in query:
-        return "token"
     if "nextPageToken" in query:
         return "nextPageToken"
     if "page" in query and "size" in query:

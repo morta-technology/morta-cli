@@ -6,7 +6,7 @@ import httpx
 from morta_cli import http, output, responses
 from morta_cli.manifest import Operation
 
-_TOKEN_PARAMS = {"token": "next_page_token", "nextPageToken": "nextPageToken"}
+_TOKEN_PARAMS = {"nextPageToken": "nextPageToken"}
 _SIZE_PARAMS = {"page_size": "size", "page_perpage": "perPage"}
 _SIZE_METADATA = {"page_size": ("size",), "page_perpage": ("perPage", "per_page")}
 
@@ -28,7 +28,7 @@ class Unpaged(Exception):
 
 
 def token_param(op: Operation) -> str | None:
-    """The query parameter that carries the page token, for the two token styles."""
+    """The query parameter that carries the page token, for the token paging style."""
     return _TOKEN_PARAMS.get(op.paging or "")
 
 

@@ -1,6 +1,6 @@
 {
- "version": "1.0.0",
- "release": "1.0.812",
+ "version": "1.1.0",
+ "release": "1.0.824",
  "operations": [
   {
    "command": [
@@ -5229,6 +5229,63 @@
   {
    "command": [
     "hub",
+    "preview",
+    "create"
+   ],
+   "method": "POST",
+   "path": "/v1/hub/{hub_id}/preview",
+   "operation_id": "PreviewHubAsMember",
+   "summary": "Preview a Hub as a Member",
+   "description": "Get a token that shows the hub as one of its members sees it, for an hour. Requests made with it, as `Authorization: BearerPreview <token>`, have the member's access to this hub only, and change nothing.",
+   "params": [
+    {
+     "name": "hub_id",
+     "flag": "--hub-id",
+     "location": "path",
+     "type": "string",
+     "required": true,
+     "description": "The hub to preview",
+     "enum": null,
+     "is_array": false
+    }
+   ],
+   "body_fields": [
+    {
+     "name": "userId",
+     "flag": "--user-id",
+     "type": "string",
+     "required": true,
+     "description": "",
+     "enum": null
+    }
+   ],
+   "body_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "userId": {
+      "format": "uuid",
+      "type": "string"
+     }
+    },
+    "required": [
+     "userId"
+    ],
+    "type": "object"
+   },
+   "body_required": true,
+   "multipart": false,
+   "paging": null,
+   "destructive": false,
+   "aliases": [],
+   "fallback_name": true,
+   "tags": [
+    "Hub"
+   ],
+   "lists": false
+  },
+  {
+   "command": [
+    "hub",
     "relationships",
     "list"
    ],
@@ -6305,6 +6362,278 @@
     "Hub"
    ],
    "lists": true
+  },
+  {
+   "command": [
+    "integrations",
+    "files",
+    "list"
+   ],
+   "method": "GET",
+   "path": "/v1/integrations/files",
+   "operation_id": "listIntegrationFiles",
+   "summary": "List the files in an integration's storage",
+   "description": "Lists what's at the top of an integration's storage (for SharePoint, its sites), given `provider`, or what's in a folder, given the folder's `ref` as `parent`: folders first, then files. Open a folder by listing it as `parent` in turn. Each folder or file has a `ref` that names it to the other file endpoints, whatever the integration. Uses your own connection to the integration, so lists only what it lets you see.\n",
+   "params": [
+    {
+     "name": "provider",
+     "flag": "--provider",
+     "location": "query",
+     "type": "string",
+     "required": false,
+     "description": "The integration (e.g. `sharepoint`), to list the top of its storage.",
+     "enum": null,
+     "is_array": false
+    },
+    {
+     "name": "parent",
+     "flag": "--parent",
+     "location": "query",
+     "type": "string",
+     "required": false,
+     "description": "The `ref` of the folder to list.",
+     "enum": null,
+     "is_array": false
+    },
+    {
+     "name": "extensions",
+     "flag": "--extensions",
+     "location": "query",
+     "type": "string",
+     "required": false,
+     "description": "Only files with these extensions, separated by commas (`xlsx,csv`); every folder is listed.",
+     "enum": null,
+     "is_array": false
+    }
+   ],
+   "body_fields": [],
+   "body_schema": null,
+   "body_required": false,
+   "multipart": false,
+   "paging": null,
+   "destructive": false,
+   "aliases": [],
+   "fallback_name": true,
+   "tags": [
+    "Integrations"
+   ],
+   "lists": true
+  },
+  {
+   "command": [
+    "integrations",
+    "files",
+    "search",
+    "list"
+   ],
+   "method": "GET",
+   "path": "/v1/integrations/files/search",
+   "operation_id": "searchIntegrationFiles",
+   "summary": "Search the files in an integration's storage",
+   "description": "Lists the files in a folder, in any of the folders under it, whose names hold every word searched for, each with the folders it's in (`path`). Only folders listed with `searchable` can be searched (for SharePoint, a document library or a folder in one). At most 50 files.\n",
+   "params": [
+    {
+     "name": "within",
+     "flag": "--within",
+     "location": "query",
+     "type": "string",
+     "required": true,
+     "description": "The `ref` of the folder to search.",
+     "enum": null,
+     "is_array": false
+    },
+    {
+     "name": "query",
+     "flag": "--query",
+     "location": "query",
+     "type": "string",
+     "required": true,
+     "description": "",
+     "enum": null,
+     "is_array": false
+    },
+    {
+     "name": "extensions",
+     "flag": "--extensions",
+     "location": "query",
+     "type": "string",
+     "required": false,
+     "description": "Only files with these extensions, separated by commas (`xlsx,csv`).",
+     "enum": null,
+     "is_array": false
+    }
+   ],
+   "body_fields": [],
+   "body_schema": null,
+   "body_required": false,
+   "multipart": false,
+   "paging": null,
+   "destructive": false,
+   "aliases": [],
+   "fallback_name": true,
+   "tags": [
+    "Integrations"
+   ],
+   "lists": true
+  },
+  {
+   "command": [
+    "integrations",
+    "files",
+    "get"
+   ],
+   "method": "GET",
+   "path": "/v1/integrations/files/{ref}",
+   "operation_id": "getIntegrationFile",
+   "summary": "Get a file or folder in an integration's storage",
+   "description": "The file or folder a `ref` names, with the folders it's in from the top of the storage (`path`).",
+   "params": [
+    {
+     "name": "ref",
+     "flag": "--ref",
+     "location": "path",
+     "type": "string",
+     "required": true,
+     "description": "",
+     "enum": null,
+     "is_array": false
+    }
+   ],
+   "body_fields": [],
+   "body_schema": null,
+   "body_required": false,
+   "multipart": false,
+   "paging": null,
+   "destructive": false,
+   "aliases": [],
+   "fallback_name": true,
+   "tags": [
+    "Integrations"
+   ],
+   "lists": false
+  },
+  {
+   "command": [
+    "integrations",
+    "files",
+    "download",
+    "list"
+   ],
+   "method": "GET",
+   "path": "/v1/integrations/files/{ref}/download",
+   "operation_id": "downloadIntegrationFile",
+   "summary": "Download a file in an integration's storage",
+   "description": "The contents of the file a `ref` names, read from the integration as they're sent. With `inline=true`, a PDF, an image or plain text is sent to be shown in the browser; anything else is always sent as a download.\n",
+   "params": [
+    {
+     "name": "ref",
+     "flag": "--ref",
+     "location": "path",
+     "type": "string",
+     "required": true,
+     "description": "",
+     "enum": null,
+     "is_array": false
+    },
+    {
+     "name": "inline",
+     "flag": "--inline",
+     "location": "query",
+     "type": "boolean",
+     "required": false,
+     "description": "",
+     "enum": null,
+     "is_array": false
+    }
+   ],
+   "body_fields": [],
+   "body_schema": null,
+   "body_required": false,
+   "multipart": false,
+   "paging": null,
+   "destructive": false,
+   "aliases": [],
+   "fallback_name": true,
+   "tags": [
+    "Integrations"
+   ],
+   "lists": false
+  },
+  {
+   "command": [
+    "integrations",
+    "files",
+    "spreadsheet-preview",
+    "create"
+   ],
+   "method": "POST",
+   "path": "/v1/integrations/files/{ref}/spreadsheet-preview",
+   "operation_id": "previewIntegrationSpreadsheet",
+   "summary": "Preview an Excel or CSV file's rows",
+   "description": "Reads an Excel or CSV file in an integration's storage as a sync of the file's rows would, and returns its sheets, its columns with the kind each would be made with, its first rows, and, when key columns are given, how many rows have no key and how many share one.\n",
+   "params": [
+    {
+     "name": "ref",
+     "flag": "--ref",
+     "location": "path",
+     "type": "string",
+     "required": true,
+     "description": "",
+     "enum": null,
+     "is_array": false
+    }
+   ],
+   "body_fields": [
+    {
+     "name": "headerRow",
+     "flag": "--header-row",
+     "type": "integer",
+     "required": false,
+     "description": "",
+     "enum": null
+    },
+    {
+     "name": "sheetName",
+     "flag": "--sheet-name",
+     "type": "string",
+     "required": false,
+     "description": "",
+     "enum": null
+    }
+   ],
+   "body_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "headerRow": {
+      "default": null,
+      "minimum": 0,
+      "nullable": true,
+      "type": "integer"
+     },
+     "keyColumns": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "sheetName": {
+      "default": null,
+      "nullable": true,
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "body_required": true,
+   "multipart": false,
+   "paging": null,
+   "destructive": false,
+   "aliases": [],
+   "fallback_name": true,
+   "tags": [
+    "Integrations"
+   ],
+   "lists": false
   },
   {
    "command": [
@@ -7791,6 +8120,63 @@
     "Organisation"
    ],
    "lists": true
+  },
+  {
+   "command": [
+    "organisation",
+    "preview",
+    "create"
+   ],
+   "method": "POST",
+   "path": "/v1/organisation/{organisation_public_id}/preview",
+   "operation_id": "PreviewOrganisationAsMember",
+   "summary": "Preview an Organisation as a Member",
+   "description": "Get a token that shows Morta as a member of the organisation sees it, for an hour. Requests made with it, as `Authorization: BearerPreview <token>`, have the member's access to the hubs in the organisation's sites only, and change nothing.",
+   "params": [
+    {
+     "name": "organisation_public_id",
+     "flag": "--organisation-public-id",
+     "location": "path",
+     "type": "string",
+     "required": true,
+     "description": "The organisation to preview",
+     "enum": null,
+     "is_array": false
+    }
+   ],
+   "body_fields": [
+    {
+     "name": "userId",
+     "flag": "--user-id",
+     "type": "string",
+     "required": true,
+     "description": "",
+     "enum": null
+    }
+   ],
+   "body_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "userId": {
+      "format": "uuid",
+      "type": "string"
+     }
+    },
+    "required": [
+     "userId"
+    ],
+    "type": "object"
+   },
+   "body_required": true,
+   "multipart": false,
+   "paging": null,
+   "destructive": false,
+   "aliases": [],
+   "fallback_name": true,
+   "tags": [
+    "Organisation"
+   ],
+   "lists": false
   },
   {
    "command": [
@@ -11119,7 +11505,7 @@
      "required": false,
      "description": "Filters to apply to the data retrieval.",
      "enum": null,
-     "is_array": false
+     "is_array": true
     },
     {
      "name": "groupColumns",
@@ -12871,7 +13257,7 @@
      "required": false,
      "description": "Filters to apply to the CSV data.",
      "enum": null,
-     "is_array": false
+     "is_array": true
     },
     {
      "name": "sort",
@@ -12881,7 +13267,7 @@
      "required": false,
      "description": "Sorting parameters for the CSV data.",
      "enum": null,
-     "is_array": false
+     "is_array": true
     },
     {
      "name": "processId",
@@ -13063,7 +13449,7 @@
      "required": false,
      "description": "URL encoded JSON filter, as for the CSV download. Repeat for more filters.",
      "enum": null,
-     "is_array": false
+     "is_array": true
     },
     {
      "name": "sort",
@@ -13073,7 +13459,7 @@
      "required": false,
      "description": "Sort as `ColumnName:asc` or `ColumnName:desc`. Repeat for more sorts.",
      "enum": null,
-     "is_array": false
+     "is_array": true
     },
     {
      "name": "hidden",
@@ -13083,7 +13469,7 @@
      "required": false,
      "description": "The UUID of a column to leave out. Repeat for more columns.",
      "enum": null,
-     "is_array": false
+     "is_array": true
     },
     {
      "name": "colour",
@@ -13093,7 +13479,7 @@
      "required": false,
      "description": "URL encoded JSON colour rule to use instead of the view's saved rules (xlsx only). Repeat for more rules.",
      "enum": null,
-     "is_array": false
+     "is_array": true
     },
     {
      "name": "timezone",
@@ -13632,7 +14018,7 @@
      "required": false,
      "description": "URL encoded JSON string of filter criteria (e.g. 'filter=%7B%22columnName%22%3A%22Price%22%2C%22value%22%3A%22100%22%2C%22filterType%22%3A%22gt%22%7D')",
      "enum": null,
-     "is_array": false
+     "is_array": true
     },
     {
      "name": "sort",
@@ -13642,7 +14028,7 @@
      "required": false,
      "description": "Sort the results by a field, this parameter takes the form `ColumnName:SortDirection`, for example to sort by price ascending `sort=Price:asc`. Sort direction can be either `asc` or `desc`. You can pass multiple sort parameters to add secondary and tertiary sorts etc., the sort will be applied in the order of the query string.",
      "enum": null,
-     "is_array": false
+     "is_array": true
     },
     {
      "name": "page",
@@ -13996,7 +14382,7 @@
      "required": false,
      "description": "Filters to apply to the streaming data.",
      "enum": null,
-     "is_array": false
+     "is_array": true
     },
     {
      "name": "sort",
@@ -14006,7 +14392,7 @@
      "required": false,
      "description": "Sorting parameters for the streaming data.",
      "enum": null,
-     "is_array": false
+     "is_array": true
     },
     {
      "name": "processId",
@@ -14219,7 +14605,7 @@
      "required": false,
      "description": "Filters to apply to the statistical data retrieval.",
      "enum": null,
-     "is_array": false
+     "is_array": true
     },
     {
      "name": "sum",
@@ -14825,7 +15211,7 @@
      "required": false,
      "description": "Sorting criteria for the table rows",
      "enum": null,
-     "is_array": false
+     "is_array": true
     },
     {
      "name": "filter",
@@ -14835,7 +15221,7 @@
      "required": false,
      "description": "Filter criteria for the table rows",
      "enum": null,
-     "is_array": false
+     "is_array": true
     },
     {
      "name": "lastUpdatedAt",
@@ -16536,7 +16922,7 @@
      "required": false,
      "description": "Filter criteria for the distinct values",
      "enum": null,
-     "is_array": false
+     "is_array": true
     },
     {
      "name": "groupColumns",
@@ -16718,7 +17104,7 @@
      "required": false,
      "description": "Sorting criteria for the table rows",
      "enum": null,
-     "is_array": false
+     "is_array": true
     },
     {
      "name": "filter",
@@ -16728,7 +17114,7 @@
      "required": false,
      "description": "Filter criteria for the table rows",
      "enum": null,
-     "is_array": false
+     "is_array": true
     }
    ],
    "body_fields": [],
@@ -17491,7 +17877,7 @@
      "required": false,
      "description": "Sorting criteria for the table rows",
      "enum": null,
-     "is_array": false
+     "is_array": true
     },
     {
      "name": "filter",
@@ -17501,7 +17887,7 @@
      "required": false,
      "description": "Filter criteria for the table rows",
      "enum": null,
-     "is_array": false
+     "is_array": true
     },
     {
      "name": "lastUpdatedAt",
@@ -18080,7 +18466,7 @@
      "required": false,
      "description": "Filters to apply to the streaming data.",
      "enum": null,
-     "is_array": false
+     "is_array": true
     },
     {
      "name": "sort",
@@ -18090,7 +18476,7 @@
      "required": false,
      "description": "Sorting parameters for the streaming data.",
      "enum": null,
-     "is_array": false
+     "is_array": true
     },
     {
      "name": "page",
@@ -18205,7 +18591,7 @@
      "required": false,
      "description": "Filter criteria for the columns",
      "enum": null,
-     "is_array": false
+     "is_array": true
     }
    ],
    "body_fields": [],
@@ -18420,7 +18806,14 @@
       "attachments",
       "projects",
       "activities",
-      "wbs"
+      "wbs",
+      "review_documents",
+      "transmittals",
+      "assets",
+      "field_issues",
+      "field_areas",
+      "form_messages",
+      "file_rows"
      ]
     }
    ],
@@ -18490,7 +18883,14 @@
        "attachments",
        "projects",
        "activities",
-       "wbs"
+       "wbs",
+       "review_documents",
+       "transmittals",
+       "assets",
+       "field_issues",
+       "field_areas",
+       "form_messages",
+       "file_rows"
       ],
       "type": "string"
      }
@@ -18589,7 +18989,14 @@
       "attachments",
       "projects",
       "activities",
-      "wbs"
+      "wbs",
+      "review_documents",
+      "transmittals",
+      "assets",
+      "field_issues",
+      "field_areas",
+      "form_messages",
+      "file_rows"
      ]
     }
    ],
@@ -18659,7 +19066,14 @@
        "attachments",
        "projects",
        "activities",
-       "wbs"
+       "wbs",
+       "review_documents",
+       "transmittals",
+       "assets",
+       "field_issues",
+       "field_areas",
+       "form_messages",
+       "file_rows"
       ],
       "type": "string"
      }

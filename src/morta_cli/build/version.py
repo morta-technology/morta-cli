@@ -162,17 +162,21 @@ def _route(op: runtime.Operation) -> str:
 
 
 def _narrower(old: _FlagSpec, new: _FlagSpec) -> bool:
-    """Whether a value the flag took before, or leaving it out, can now be refused."""
+    """Whether a value the flag took before, or leaving it out, can now be refused. A flag that took one value and
+    now takes it repeated still takes the one, so only the reverse counts."""
     fewer_choices = new.enum is not None and (old.enum is None or not old.enum <= new.enum)
     return (
-        old.type != new.type or old.is_array != new.is_array or (new.required and not old.required) or fewer_choices
+        old.type != new.type
+        or (old.is_array and not new.is_array)
+        or (new.required and not old.required)
+        or fewer_choices
     )
 
 
 def _wider(old: _FlagSpec, new: _FlagSpec) -> bool:
     """Whether the flag now takes something it refused before."""
     more_choices = old.enum is not None and (new.enum is None or not new.enum <= old.enum)
-    return (old.required and not new.required) or more_choices
+    return (old.required and not new.required) or (new.is_array and not old.is_array) or more_choices
 
 
 GENERATED_FILES = ("_manifest.json", "_build_info.json")

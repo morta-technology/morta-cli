@@ -60,19 +60,30 @@ def project_agents_skills() -> pathlib.Path:
     return pathlib.Path.cwd() / ".agents" / "skills"
 
 
+def _store_desktop_folder(home: pathlib.Path) -> pathlib.Path | None:
+    """Claude Desktop's folder in a Microsoft Store (MSIX) install, if there is one: Windows gives a packaged app its
+    own copy of AppData, `%LOCALAPPDATA%\\Packages\\Claude_<publisher id>\\LocalCache\\Roaming\\Claude`."""
+    local = os.environ.get("LOCALAPPDATA")
+    packages = (pathlib.Path(local) if local else home / "AppData" / "Local") / "Packages"
+    try:
+        found = sorted(packages.glob("Claude_*/LocalCache/Roaming/Claude"))
+    except OSError:
+        return None
+    return next((folder for folder in found if folder.is_dir()), None)
+
+
 def desktop_config_path(platform: str | None = None) -> pathlib.Path:
-    """Where Claude Desktop keeps its settings, MCP servers included."""
+    """Where Claude Desktop keeps its settings, MCP servers included. On Windows that is %APPDATA%\\Claude for the
+    installer's copy, and the package's own folder for a Microsoft Store install when only that one has run."""
     platform = platform or sys.platform
     home = pathlib.Path.home()
     if platform == "darwin":
         return home / "Library" / "Application Support" / "Claude" / _DESKTOP_CONFIG
     if platform == "win32":
         appdata = os.environ.get("APPDATA")
-        return (
-            (pathlib.Path(appdata) if appdata else home / "AppData" / "Roaming")
-            / "Claude"
-            / _DESKTOP_CONFIG
-        )
+        installed = (pathlib.Path(appdata) if appdata else home / "AppData" / "Roaming") / "Claude"
+        store = None if installed.is_dir() else _store_desktop_folder(home)
+        return (store or installed) / _DESKTOP_CONFIG
     xdg = os.environ.get("XDG_CONFIG_HOME")
     return (pathlib.Path(xdg) if xdg else home / ".config") / "Claude" / _DESKTOP_CONFIG
 

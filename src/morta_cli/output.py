@@ -199,7 +199,19 @@ def render(ctx: Ctx, data: Any, *, resource: str | None = None) -> None:
 
 
 def error_payload(err: errors.CliError) -> dict[str, Any]:
-    return {"error": {"code": err.code, "status": err.status, "message": err.message, "hint": err.hint}}
+    payload: dict[str, Any] = {"code": err.code, "status": err.status, "message": err.message, "hint": err.hint}
+    if err.field_errors:
+        payload["errors"] = err.field_errors
+    return {"error": payload}
+
+
+def _field_error_line(item: Any) -> str:
+    """One of the API's per-field errors as a line: `name: what was wrong`."""
+    if not isinstance(item, dict):
+        return f"  {item}"
+    messages = item.get("messages")
+    said = "; ".join(map(str, messages)) if isinstance(messages, list) else dump_json(messages)
+    return f"  {item.get('attribute', '?')}: {said}"
 
 
 def emit_error(agent: bool, err: errors.CliError, *, show_mort: bool = False) -> None:
@@ -210,6 +222,7 @@ def emit_error(agent: bool, err: errors.CliError, *, show_mort: bool = False) ->
         return
     console = _console(sys.stderr, agent=False)
     lines = [Text.assemble(("Error: ", "bold red"), err.message)]
+    lines += [Text(_field_error_line(item)) for item in err.field_errors or []]
     if err.hint:
         lines.append(Text(err.hint, style="dim"))
     if show_mort and sys.stderr.isatty():

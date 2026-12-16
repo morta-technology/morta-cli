@@ -91,7 +91,8 @@ def _refuse_unconfirmed_secret(ctx: Ctx) -> None:
     raise errors.CliError(
         "usage",
         2,
-        "Refusing to run without confirmation: the response holds a secret (an API key or a Hub's secrets)",
+        "Refusing to run without confirmation: the response holds a secret (an API key, a Hub's secrets, or its "
+        "webhooks' custom headers)",
         hint="Check the user wants it shown, then re-run with --yes",
     )
 

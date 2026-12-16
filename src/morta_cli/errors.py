@@ -33,6 +33,7 @@ class CliError(Exception):
         *,
         status: int | None = None,
         hint: str | None = None,
+        field_errors: list[Any] | None = None,
     ) -> None:
         super().__init__(message)
         self.code = code
@@ -40,14 +41,23 @@ class CliError(Exception):
         self.status = status
         self.message = message
         self.hint = hint
+        # What the API said was wrong with each field (`detail.errors`: `{"attribute", "messages"}` objects), so an
+        # agent can fix the request without guessing.
+        self.field_errors = field_errors
 
 
-def _message_from_body(resp: httpx.Response) -> str | None:
+def _json_object(resp: httpx.Response) -> dict[str, Any] | None:
+    """The response's body when it is a JSON object, else None."""
     try:
         body: Any = resp.json()
     except ValueError:
         return None
-    if not isinstance(body, dict):
+    return body if isinstance(body, dict) else None
+
+
+def _message_from_body(resp: httpx.Response) -> str | None:
+    body = _json_object(resp)
+    if body is None:
         return None
     for key in ("message", "error", "detail"):
         value = body.get(key)
@@ -56,6 +66,14 @@ def _message_from_body(resp: httpx.Response) -> str | None:
         if isinstance(value, str) and value:
             return value
     return None
+
+
+def _field_errors(resp: httpx.Response) -> list[Any] | None:
+    """The per-field errors the API sends with a validation failure (`detail.errors`), or None."""
+    body = _json_object(resp)
+    detail = body.get("detail") if body is not None else None
+    found = detail.get("errors") if isinstance(detail, dict) else None
+    return found if isinstance(found, list) and found else None
 
 
 def from_response(resp: httpx.Response) -> CliError:
@@ -72,4 +90,5 @@ def from_response(resp: httpx.Response) -> CliError:
         _message_from_body(resp) or f"HTTP {status}",
         status=status,
         hint=_HINTS.get(code),
+        field_errors=_field_errors(resp),
     )

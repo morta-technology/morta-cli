@@ -281,7 +281,9 @@ class PartialImport(errors.CliError):
     """An import that failed after some batches were written: `progress` says how far it got."""
 
     def __init__(self, err: errors.CliError, progress: dict[str, Any]) -> None:
-        super().__init__(err.code, err.exit_code, err.message, status=err.status, hint=err.hint)
+        super().__init__(
+            err.code, err.exit_code, err.message, status=err.status, hint=err.hint, field_errors=err.field_errors
+        )
         self.progress = progress
 
 

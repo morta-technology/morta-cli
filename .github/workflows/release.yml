@@ -5,11 +5,12 @@ name: Release
 #   package   builds the sdist and wheel                      (read-only)
 #   pypi      publishes them to PyPI by trusted publishing    (the only job that can mint a PyPI token)
 #   binaries  builds the standalone program for each platform (read-only)
-#   release   attaches the programs, VERSION and SHA256SUMS to the release, then makes it the latest (if highest)
-#             (the only job that can write to the repository)
+#   release   attaches the programs, VERSION and SHA256SUMS to the release, attests where each was built, then
+#             makes it the latest (if highest) (the only job that can write to the repository)
 # Building never holds a credential, so a build tool that is compromised can't publish or upload. Every build
-# tool and dependency is installed at the version build-constraints.txt pins, and the jobs that hold a
-# credential pin their actions by commit.
+# tool and dependency is installed from build-requirements.txt, at one version and checked against its hashes,
+# and the jobs that hold a credential pin their actions by commit. Anyone can check a program came from this
+# workflow: `gh attestation verify <program> --repo morta-technology/morta-cli`.
 on:
   release:
     types: [published]
@@ -28,9 +29,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
-      - run: python -m pip install --constraint build-constraints.txt build
-      # PIP_CONSTRAINT reaches the isolated environment build installs hatchling into.
-      - run: PIP_CONSTRAINT="$PWD/build-constraints.txt" python -m build
+      - run: python -m pip install --require-hashes -r build-requirements.txt
+      # --no-isolation: hatchling comes from the hashed install above, not a fresh download.
+      - run: python -m build --no-isolation
       - name: Check the package is the release's version
         env:
           TAG: ${{ github.event.release.tag_name }}
@@ -75,7 +76,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: macos-14
+          # GitHub refuses macos-14 ("The configuration 'macos-14-arm64-us-default' is not supported"), which
+          # left morta-cli 1.0.0 with no programs; macos-15 is the Apple silicon image.
+          - os: macos-15
             platform: darwin-arm64
             extension: ''
           # macos-13 was retired by GitHub in December 2025; macos-15-intel is its Intel replacement.
@@ -105,8 +108,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
-      - run: |
-          PIP_CONSTRAINT="$PWD/build-constraints.txt" python -m pip install --constraint build-constraints.txt . pyinstaller
+      # pip refuses --require-hashes for a local folder, so the CLI goes in after its hashed dependencies, with
+      # --no-deps (nothing more is fetched) and --no-build-isolation (hatchling is already installed).
+      - run: python -m pip install --require-hashes -r build-requirements.txt
+      - run: python -m pip install --no-deps --no-build-isolation .
       - run: python -m PyInstaller --noconfirm morta.spec
       - name: Name the program for its platform
         run: mv "dist/morta$EXTENSION" "$PROGRAM"
@@ -135,6 +140,9 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: write
+      # For the build provenance attestations: a short-lived signing certificate, and the attestation store.
+      id-token: write
+      attestations: write
     env:
       GH_TOKEN: ${{ github.token }}
       TAG: ${{ github.event.release.tag_name }}
@@ -144,7 +152,7 @@ jobs:
           pattern: program-*
           merge-multiple: true
           path: programs
-      - name: Attach the programs, VERSION and SHA256SUMS, then make this the latest release if it is the highest
+      - name: Check the five programs are there, and write VERSION and SHA256SUMS
         run: |
           set -euo pipefail
           cd programs
@@ -156,6 +164,17 @@ jobs:
           printf '%s\n' "${TAG#v}" > VERSION
           sha256sum morta-* VERSION > SHA256SUMS
           cat SHA256SUMS
+      # Before anything is attached, so every asset a release holds has its attestation.
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            programs/morta-*
+            programs/VERSION
+            programs/SHA256SUMS
+      - name: Attach them, SHA256SUMS last, then make this the latest release if it is the highest
+        run: |
+          set -euo pipefail
+          cd programs
           gh release upload "$TAG" morta-* VERSION --clobber --repo "$GITHUB_REPOSITORY"
           # SHA256SUMS last, so a release that has it has every program.
           gh release upload "$TAG" SHA256SUMS --clobber --repo "$GITHUB_REPOSITORY"

@@ -30,6 +30,14 @@ pip install morta-cli
 
 Check it worked with `morta --version`.
 
+Each program, `VERSION` and `SHA256SUMS` carries a build provenance attestation: a signed record that it was built
+by this repository's release workflow from the release's tag. The installers and `morta update` already check
+every download against `SHA256SUMS`. To check a program you downloaded yourself, with the [GitHub CLI](https://cli.github.com):
+
+```bash
+gh attestation verify morta-linux-x64 --repo morta-technology/morta-cli
+```
+
 ## Sign in
 
 Create a personal API key in Morta under your profile, in **Integrations**, then:
