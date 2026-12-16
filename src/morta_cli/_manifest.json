@@ -1,6 +1,6 @@
 {
- "version": "1.1.1",
- "release": "1.0.839",
+ "version": "1.2.0",
+ "release": "1.0.847",
  "operations": [
   {
    "command": [
@@ -4935,7 +4935,7 @@
    "path": "/v1/hub/{hub_id}/invite/{invite_id}",
    "operation_id": "ResendInviteToUserForHub",
    "summary": "Resend an Invite to a User for a Hub",
-   "description": "Resend an invitation to a user for a hub. This is applicable for both new users and existing users who have previously been invited. Requires owner or admin permissions.",
+   "description": "Resend an invitation to a user for a hub. This is applicable for both new users and existing users who have previously been invited. Requires the Owner or Builder role in the hub, and the invite must belong to the hub.",
    "params": [
     {
      "name": "hub_id",
@@ -7071,6 +7071,52 @@
    "destructive": false,
    "aliases": [],
    "fallback_name": false,
+   "tags": [
+    "Integrations"
+   ],
+   "lists": false
+  },
+  {
+   "command": [
+    "integrations",
+    "events",
+    "create"
+   ],
+   "method": "POST",
+   "path": "/v1/integrations/{provider}/events/{subscription_id}",
+   "operation_id": "ReceiveIntegrationWebhook",
+   "summary": "Receive an integration provider's webhook callback",
+   "description": "The address a provider (e.g. Egnyte) calls when something changes in data that a webhook-driven sync covers. Each subscribed table has its own address. There is no session: the callback carries the subscription's secret (as a signature of the body, or a header, as the provider does it), which is checked here. A verified event is queued and applied to the table in the background. A callback for a subscription that has ended is acknowledged and dropped, so the provider doesn't keep retrying it.\n",
+   "params": [
+    {
+     "name": "provider",
+     "flag": "--provider",
+     "location": "path",
+     "type": "string",
+     "required": true,
+     "description": "The integration provider sending the callback.",
+     "enum": null,
+     "is_array": false
+    },
+    {
+     "name": "subscription_id",
+     "flag": "--subscription-id",
+     "location": "path",
+     "type": "string",
+     "required": true,
+     "description": "UUID of the webhook subscription the callback is for.",
+     "enum": null,
+     "is_array": false
+    }
+   ],
+   "body_fields": [],
+   "body_schema": null,
+   "body_required": false,
+   "multipart": false,
+   "paging": null,
+   "destructive": false,
+   "aliases": [],
+   "fallback_name": true,
    "tags": [
     "Integrations"
    ],
@@ -18791,6 +18837,7 @@
       "reviews",
       "members",
       "models",
+      "clashes",
       "tasks",
       "forms_headers",
       "forms_fields",
@@ -18813,7 +18860,8 @@
       "field_issues",
       "field_areas",
       "form_messages",
-      "file_rows"
+      "file_rows",
+      "documents_live"
      ]
     }
    ],
@@ -18868,6 +18916,7 @@
        "reviews",
        "members",
        "models",
+       "clashes",
        "tasks",
        "forms_headers",
        "forms_fields",
@@ -18890,7 +18939,8 @@
        "field_issues",
        "field_areas",
        "form_messages",
-       "file_rows"
+       "file_rows",
+       "documents_live"
       ],
       "type": "string"
      }
@@ -18974,6 +19024,7 @@
       "reviews",
       "members",
       "models",
+      "clashes",
       "tasks",
       "forms_headers",
       "forms_fields",
@@ -18996,7 +19047,8 @@
       "field_issues",
       "field_areas",
       "form_messages",
-      "file_rows"
+      "file_rows",
+      "documents_live"
      ]
     }
    ],
@@ -19051,6 +19103,7 @@
        "reviews",
        "members",
        "models",
+       "clashes",
        "tasks",
        "forms_headers",
        "forms_fields",
@@ -19073,7 +19126,8 @@
        "field_issues",
        "field_areas",
        "form_messages",
-       "file_rows"
+       "file_rows",
+       "documents_live"
       ],
       "type": "string"
      }

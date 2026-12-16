@@ -179,7 +179,9 @@ def _claude_step(launcher: agent_config.Launcher, *, force: bool) -> Step:
     )
 
 
-_NOT_REGISTERED = "no mcp server found"  # what `claude mcp get` says, exiting 1, for a name it doesn't have
+# What `claude mcp get` says, exiting 1, for a name it doesn't have: "No MCP server found with name: morta" in
+# older Claude Code, 'No MCP server named "morta". Configured servers: …' in newer (2.1.348 does).
+_NOT_REGISTERED = ("no mcp server found", f'no mcp server named "{agent_config.SERVER}"')
 
 
 def _registered(binary: str) -> str | None:
@@ -197,7 +199,7 @@ def _registered(binary: str) -> str | None:
         raise _unknown(f"Couldn't run claude: {exc}") from exc
     if found.returncode != 0:
         said = (found.stderr + found.stdout).strip()
-        if _NOT_REGISTERED in said.lower():
+        if any(phrase in said.lower() for phrase in _NOT_REGISTERED):
             return None
         raise _unknown(f"claude mcp get failed: {said or f'exit code {found.returncode}'}")
     fields: dict[str, str] = {}
