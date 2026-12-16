@@ -1,6 +1,6 @@
 {
- "version": "1.1.0",
- "release": "1.0.824",
+ "version": "1.1.1",
+ "release": "1.0.839",
  "operations": [
   {
    "command": [
@@ -407,7 +407,7 @@
      "location": "query",
      "type": "string",
      "required": true,
-     "description": "Type of the reference (process_section, table, or table_view) for which to gather statistics",
+     "description": "Type of the reference (table or table_view) for which to gather statistics; process_section is not supported for statistics and returns a 422",
      "enum": [
       "process_section",
       "table",
