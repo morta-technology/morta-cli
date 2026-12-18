@@ -1,6 +1,6 @@
 {
- "version": "1.3.0",
- "release": "1.0.859",
+ "version": "1.4.0",
+ "release": "1.0.880",
  "operations": [
   {
    "command": [
@@ -273,6 +273,16 @@
      "description": "Optional main reference for additional filtering",
      "enum": null,
      "is_array": false
+    },
+    {
+     "name": "processId",
+     "flag": "--process-id",
+     "location": "query",
+     "type": "string",
+     "required": false,
+     "description": "UUID of the document a table's view is open in. A view filtered by the document's tags or variables shows different rows in each document, and only comments on rows you can see are returned.",
+     "enum": null,
+     "is_array": false
     }
    ],
    "body_fields": [],
@@ -424,6 +434,16 @@
      "description": "UUID of the main reference for which to gather statistics",
      "enum": null,
      "is_array": false
+    },
+    {
+     "name": "processId",
+     "flag": "--process-id",
+     "location": "query",
+     "type": "string",
+     "required": false,
+     "description": "UUID of the document a table's view is open in. A view filtered by the document's tags or variables shows different rows in each document, and only comments on rows you can see are returned.",
+     "enum": null,
+     "is_array": false
     }
    ],
    "body_fields": [],
@@ -492,6 +512,16 @@
      "type": "string",
      "required": true,
      "description": "UUID of the comment thread to retrieve",
+     "enum": null,
+     "is_array": false
+    },
+    {
+     "name": "processId",
+     "flag": "--process-id",
+     "location": "query",
+     "type": "string",
+     "required": false,
+     "description": "UUID of the document a table's view is open in. A view filtered by the document's tags or variables shows different rows in each document, and only comments on rows you can see are returned.",
      "enum": null,
      "is_array": false
     }
@@ -5235,8 +5265,8 @@
    "method": "POST",
    "path": "/v1/hub/{hub_id}/preview",
    "operation_id": "PreviewHubAsMember",
-   "summary": "Preview a Hub as a Member",
-   "description": "Get a token that shows the hub as one of its members sees it, for an hour. Requests made with it, as `Authorization: BearerPreview <token>`, have the member's access to this hub only, and change nothing.",
+   "summary": "Preview a Hub as a Member or a signed-out visitor",
+   "description": "Get a token that shows the hub as one of its members sees it, for an hour. Requests made with it, as `Authorization: BearerPreview <token>`, have the member's access to this hub only, and change nothing. `userId` is optional: leave it out to preview the hub as a signed-out visitor, who sees only what the hub shows the public.",
    "params": [
     {
      "name": "hub_id",
@@ -5254,7 +5284,7 @@
      "name": "userId",
      "flag": "--user-id",
      "type": "string",
-     "required": true,
+     "required": false,
      "description": "",
      "enum": null
     }
@@ -5263,13 +5293,12 @@
     "additionalProperties": false,
     "properties": {
      "userId": {
+      "default": null,
       "format": "uuid",
+      "nullable": true,
       "type": "string"
      }
     },
-    "required": [
-     "userId"
-    ],
     "type": "object"
    },
    "body_required": true,
@@ -6708,7 +6737,8 @@
       "viewpointfieldview",
       "primavera_p6",
       "projectwise",
-      "egnyte"
+      "egnyte",
+      "bimcollab"
      ]
     }
    ],
@@ -6789,7 +6819,8 @@
        "viewpointfieldview",
        "primavera_p6",
        "projectwise",
-       "egnyte"
+       "egnyte",
+       "bimcollab"
       ],
       "type": "string"
      }
@@ -6885,7 +6916,8 @@
       "viewpointfieldview",
       "primavera_p6",
       "projectwise",
-      "egnyte"
+      "egnyte",
+      "bimcollab"
      ]
     }
    ],
@@ -6966,7 +6998,8 @@
        "viewpointfieldview",
        "primavera_p6",
        "projectwise",
-       "egnyte"
+       "egnyte",
+       "bimcollab"
       ],
       "type": "string"
      }
@@ -18861,6 +18894,7 @@
       "review_documents",
       "transmittals",
       "assets",
+      "companies",
       "field_issues",
       "field_areas",
       "form_messages",
@@ -18940,6 +18974,7 @@
        "review_documents",
        "transmittals",
        "assets",
+       "companies",
        "field_issues",
        "field_areas",
        "form_messages",
@@ -19048,6 +19083,7 @@
       "review_documents",
       "transmittals",
       "assets",
+      "companies",
       "field_issues",
       "field_areas",
       "form_messages",
@@ -19127,6 +19163,7 @@
        "review_documents",
        "transmittals",
        "assets",
+       "companies",
        "field_issues",
        "field_areas",
        "form_messages",
