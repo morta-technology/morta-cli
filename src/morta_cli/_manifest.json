@@ -1,6 +1,6 @@
 {
- "version": "1.4.0",
- "release": "1.0.880",
+ "version": "1.4.1",
+ "release": "1.0.896",
  "operations": [
   {
    "command": [
@@ -3687,7 +3687,7 @@
    "path": "/v1/hub/{hub_id}",
    "operation_id": "GetHub",
    "summary": "Get Hub Information",
-   "description": "Retrieve detailed information about a specific hub identified by its UUID",
+   "description": "Retrieve detailed information about a specific hub identified by its UUID. Its members (`projectList`) are sent only to the hub's own members, and left out when `excludeMembers` is true: someone who opens a public hub only because it is public doesn't get them.",
    "params": [
     {
      "name": "hub_id",
