@@ -1,6 +1,6 @@
 {
- "version": "1.4.1",
- "release": "1.0.896",
+ "version": "1.5.0",
+ "release": "1.0.922",
  "operations": [
   {
    "command": [
@@ -1814,6 +1814,310 @@
    "fallback_name": false,
    "tags": [
     "Document"
+   ],
+   "lists": false
+  },
+  {
+   "command": [
+    "document",
+    "move-text",
+    "update"
+   ],
+   "method": "PUT",
+   "path": "/v1/document/{document_id}/move-text",
+   "operation_id": "MoveDocumentText",
+   "summary": "Move Text Between Document Sections",
+   "description": "Save the text of two sections of a document together, after moving a paragraph, table or other block from one to the other. A null sectionId is the document's own description, above its sections.",
+   "params": [
+    {
+     "name": "document_id",
+     "flag": "--document-id",
+     "location": "path",
+     "type": "string",
+     "required": true,
+     "description": "The UUID of the document.",
+     "enum": null,
+     "is_array": false
+    }
+   ],
+   "body_fields": [],
+   "body_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "context": {
+      "properties": {
+       "processPublicId": {
+        "default": null,
+        "format": "uuid",
+        "nullable": true,
+        "type": "string"
+       },
+       "processSectionPublicId": {
+        "default": null,
+        "format": "uuid",
+        "nullable": true,
+        "type": "string"
+       },
+       "projectId": {
+        "format": "uuid",
+        "type": "string"
+       }
+      },
+      "type": "object"
+     },
+     "destination": {
+      "additionalProperties": false,
+      "properties": {
+       "description": {
+        "additionalProperties": false,
+        "properties": {
+         "content": {
+          "additionalProperties": false,
+          "properties": {
+           "blocks": {
+            "items": {
+             "additionalProperties": false,
+             "properties": {
+              "data": {
+               "additionalProperties": {},
+               "type": "object"
+              },
+              "depth": {
+               "minimum": 0,
+               "type": "integer"
+              },
+              "entityRanges": {
+               "items": {
+                "additionalProperties": false,
+                "properties": {
+                 "key": {
+                  "type": "integer"
+                 },
+                 "length": {
+                  "type": "integer"
+                 },
+                 "offset": {
+                  "type": "integer"
+                 }
+                },
+                "required": [
+                 "key",
+                 "length",
+                 "offset"
+                ],
+                "type": "object"
+               },
+               "type": "array"
+              },
+              "inlineStyleRanges": {
+               "items": {
+                "additionalProperties": false,
+                "properties": {
+                 "length": {
+                  "type": "integer"
+                 },
+                 "offset": {
+                  "type": "integer"
+                 },
+                 "style": {
+                  "type": "string"
+                 }
+                },
+                "required": [
+                 "length",
+                 "offset",
+                 "style"
+                ],
+                "type": "object"
+               },
+               "type": "array"
+              },
+              "key": {
+               "type": "string"
+              },
+              "text": {
+               "type": "string"
+              },
+              "type": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "data",
+              "depth",
+              "entityRanges",
+              "inlineStyleRanges",
+              "key",
+              "text",
+              "type"
+             ],
+             "type": "object"
+            },
+            "type": "array"
+           },
+           "entityMap": {
+            "additionalProperties": {},
+            "type": "object"
+           }
+          },
+          "required": [
+           "blocks",
+           "entityMap"
+          ],
+          "type": "object"
+         }
+        },
+        "required": [
+         "content"
+        ],
+        "type": "object"
+       },
+       "sectionId": {
+        "format": "uuid",
+        "nullable": true,
+        "type": "string"
+       }
+      },
+      "required": [
+       "description",
+       "sectionId"
+      ],
+      "type": "object"
+     },
+     "source": {
+      "additionalProperties": false,
+      "properties": {
+       "description": {
+        "additionalProperties": false,
+        "properties": {
+         "content": {
+          "additionalProperties": false,
+          "properties": {
+           "blocks": {
+            "items": {
+             "additionalProperties": false,
+             "properties": {
+              "data": {
+               "additionalProperties": {},
+               "type": "object"
+              },
+              "depth": {
+               "minimum": 0,
+               "type": "integer"
+              },
+              "entityRanges": {
+               "items": {
+                "additionalProperties": false,
+                "properties": {
+                 "key": {
+                  "type": "integer"
+                 },
+                 "length": {
+                  "type": "integer"
+                 },
+                 "offset": {
+                  "type": "integer"
+                 }
+                },
+                "required": [
+                 "key",
+                 "length",
+                 "offset"
+                ],
+                "type": "object"
+               },
+               "type": "array"
+              },
+              "inlineStyleRanges": {
+               "items": {
+                "additionalProperties": false,
+                "properties": {
+                 "length": {
+                  "type": "integer"
+                 },
+                 "offset": {
+                  "type": "integer"
+                 },
+                 "style": {
+                  "type": "string"
+                 }
+                },
+                "required": [
+                 "length",
+                 "offset",
+                 "style"
+                ],
+                "type": "object"
+               },
+               "type": "array"
+              },
+              "key": {
+               "type": "string"
+              },
+              "text": {
+               "type": "string"
+              },
+              "type": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "data",
+              "depth",
+              "entityRanges",
+              "inlineStyleRanges",
+              "key",
+              "text",
+              "type"
+             ],
+             "type": "object"
+            },
+            "type": "array"
+           },
+           "entityMap": {
+            "additionalProperties": {},
+            "type": "object"
+           }
+          },
+          "required": [
+           "blocks",
+           "entityMap"
+          ],
+          "type": "object"
+         }
+        },
+        "required": [
+         "content"
+        ],
+        "type": "object"
+       },
+       "sectionId": {
+        "format": "uuid",
+        "nullable": true,
+        "type": "string"
+       }
+      },
+      "required": [
+       "description",
+       "sectionId"
+      ],
+      "type": "object"
+     }
+    },
+    "required": [
+     "destination",
+     "source"
+    ],
+    "type": "object"
+   },
+   "body_required": true,
+   "multipart": false,
+   "paging": null,
+   "destructive": false,
+   "aliases": [],
+   "fallback_name": true,
+   "tags": [
+    "Document Section"
    ],
    "lists": false
   },
@@ -4841,7 +5145,7 @@
    "path": "/v1/hub/{hub_id}/invite-multiple",
    "operation_id": "InviteMultipleUsersToHub",
    "summary": "Invite Multiple Users to a Hub",
-   "description": "Invite multiple users to join a hub, by email. If users already exist, they are added directly, otherwise, an invite is sent. Requires owner or admin permissions.",
+   "description": "Invite multiple users to join a hub, by email. If users already exist, they are added directly, otherwise, an invite is sent. Every address is checked first; if any can't be added or invited, the request is refused and nobody is added, invited or emailed. Requires owner or admin permissions.",
    "params": [
     {
      "name": "hub_id",
@@ -10386,6 +10690,10 @@
            "avg",
            "earliest",
            "latest",
+           "min",
+           "max",
+           "first",
+           "last",
            null
           ],
           "nullable": true,
@@ -19507,6 +19815,10 @@
            "avg",
            "earliest",
            "latest",
+           "min",
+           "max",
+           "first",
+           "last",
            null
           ],
           "nullable": true,
