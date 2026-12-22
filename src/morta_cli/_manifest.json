@@ -1,6 +1,6 @@
 {
- "version": "1.5.1",
- "release": "1.0.924",
+ "version": "1.6.0",
+ "release": "1.0.930",
  "operations": [
   {
    "command": [
@@ -19209,7 +19209,8 @@
       "field_areas",
       "form_messages",
       "file_rows",
-      "documents_live"
+      "documents_live",
+      "vendors"
      ]
     }
    ],
@@ -19289,7 +19290,8 @@
        "field_areas",
        "form_messages",
        "file_rows",
-       "documents_live"
+       "documents_live",
+       "vendors"
       ],
       "type": "string"
      }
@@ -19398,7 +19400,8 @@
       "field_areas",
       "form_messages",
       "file_rows",
-      "documents_live"
+      "documents_live",
+      "vendors"
      ]
     }
    ],
@@ -19478,7 +19481,8 @@
        "field_areas",
        "form_messages",
        "file_rows",
-       "documents_live"
+       "documents_live",
+       "vendors"
       ],
       "type": "string"
      }
