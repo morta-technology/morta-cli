@@ -1,6 +1,6 @@
 {
- "version": "1.5.0",
- "release": "1.0.922",
+ "version": "1.5.1",
+ "release": "1.0.924",
  "operations": [
   {
    "command": [
@@ -17898,6 +17898,7 @@
             "average",
             "min",
             "max",
+            "first",
             null
            ],
            "nullable": true,
@@ -18092,6 +18093,7 @@
             "average",
             "min",
             "max",
+            "first",
             null
            ],
            "nullable": true,
