@@ -1,6 +1,6 @@
 {
- "version": "1.6.0",
- "release": "1.0.930",
+ "version": "1.7.0",
+ "release": "1.0.960",
  "operations": [
   {
    "command": [
@@ -12,7 +12,7 @@
    "path": "/v1/ai/chat",
    "operation_id": "AgentChat",
    "summary": "Chat with Morta AI (streaming)",
-   "description": "Send a message to Morta AI. Returns a stream of SSE events.\nAccepts either application/json or multipart/form-data (for file uploads).\nFor multipart, send JSON fields in a 'data' form field and files in 'files'.\n",
+   "description": "Send a message to Morta AI. Returns a stream of SSE events.\nAccepts either application/json or multipart/form-data (for file uploads: PNG, JPEG and WebP\nimages, plain text files and .xlsx workbooks).\nFor multipart, send JSON fields in a 'data' form field and files in 'files'.\n",
    "params": [],
    "body_fields": [
     {
@@ -14766,6 +14766,16 @@
      "is_array": false
     },
     {
+     "name": "columnIds",
+     "flag": "--column-ids",
+     "location": "query",
+     "type": "string",
+     "required": false,
+     "description": "Stream only these columns of the view, by id (repeat the parameter for each column). Every row is still sent, with its id and sort order. Leave it out to stream every column of the view. An id that isn't one of the view's columns is ignored.",
+     "enum": null,
+     "is_array": true
+    },
+    {
      "name": "filter",
      "flag": "--filter",
      "location": "query",
@@ -15083,7 +15093,7 @@
    "path": "/v1/table/views/{view_id}/versions",
    "operation_id": "ListCustomViewVersions",
    "summary": "List a Custom View's versions",
-   "description": "Every version of a Custom View's page kept, newest first, without their HTML. Every save of the page adds one; the newest 50 are kept, plus the published one if it's older. Only Owners of the table can list them.",
+   "description": "The versions of a Custom View's page, newest first, without their HTML. Every save of the page adds one, and they're all kept until someone deletes them. With no parameters, lists the newest 50, then the published one if it's older than those. For older ones, send beforeCreatedAt and beforeId, the createdAt and id of the 50th version of that list, and then of the last version of each page after it, until a page has fewer than limit. Versions saved meanwhile don't repeat or skip any. Only Owners of the table can list them.",
    "params": [
     {
      "name": "view_id",
@@ -15092,6 +15102,36 @@
      "type": "string",
      "required": true,
      "description": "The UUID of the Custom View.",
+     "enum": null,
+     "is_array": false
+    },
+    {
+     "name": "limit",
+     "flag": "--limit",
+     "location": "query",
+     "type": "integer",
+     "required": false,
+     "description": "The most versions to return, 50 unless sent. When it's sent, the published version is listed only in its own place.",
+     "enum": null,
+     "is_array": false
+    },
+    {
+     "name": "beforeCreatedAt",
+     "flag": "--before-created-at",
+     "location": "query",
+     "type": "string",
+     "required": false,
+     "description": "List the versions older than this one, by its createdAt as the API gave it. Send it with beforeId.",
+     "enum": null,
+     "is_array": false
+    },
+    {
+     "name": "beforeId",
+     "flag": "--before-id",
+     "location": "query",
+     "type": "string",
+     "required": false,
+     "description": "The id of the version beforeCreatedAt is from.",
      "enum": null,
      "is_array": false
     }
@@ -18850,6 +18890,16 @@
       "columnar"
      ],
      "is_array": false
+    },
+    {
+     "name": "columnIds",
+     "flag": "--column-ids",
+     "location": "query",
+     "type": "string",
+     "required": false,
+     "description": "Stream only these columns of the table, by id (repeat the parameter for each column). Every row is still sent, with its id and sort order. Leave it out to stream every column. An id that isn't one of the table's columns is ignored.",
+     "enum": null,
+     "is_array": true
     },
     {
      "name": "filter",
