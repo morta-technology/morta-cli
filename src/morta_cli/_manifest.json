@@ -1,6 +1,6 @@
 {
- "version": "1.7.0",
- "release": "1.0.960",
+ "version": "1.8.0",
+ "release": "1.0.1004",
  "operations": [
   {
    "command": [
@@ -12136,7 +12136,7 @@
    "path": "/v1/table/views/{view_id}/column/{column_id}/validate-formula",
    "operation_id": "ValidateTableViewColumnFormula",
    "summary": "Validate a column formula",
-   "description": "Read-only preflight of a formula's structure (syntax, function arguments, literal types, regex patterns and AUTONUMBER arguments) using the same rules as the AI helper. Nothing is saved or executed; table-dependent checks still run on save.\n",
+   "description": "Read-only preflight of a formula's structure (syntax, function arguments, literal types and regex patterns) using the same rules as the AI helper. Nothing is saved or executed; table-dependent checks still run on save.\n",
    "params": [
     {
      "name": "view_id",
@@ -17474,6 +17474,80 @@
   {
    "command": [
     "table",
+    "columns",
+    "delete"
+   ],
+   "method": "DELETE",
+   "path": "/v1/table/{table_id}/columns",
+   "operation_id": "DeleteTableColumns",
+   "summary": "Delete Table Columns",
+   "description": "Delete several columns from a table together. If one of them can't be deleted, none are.",
+   "params": [
+    {
+     "name": "table_id",
+     "flag": "--table-id",
+     "location": "path",
+     "type": "string",
+     "required": true,
+     "description": "UUID of the table containing the columns",
+     "enum": null,
+     "is_array": false
+    }
+   ],
+   "body_fields": [],
+   "body_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "columnIds": {
+      "items": {
+       "format": "uuid",
+       "type": "string"
+      },
+      "maxItems": 500,
+      "minItems": 1,
+      "type": "array"
+     },
+     "context": {
+      "properties": {
+       "processPublicId": {
+        "default": null,
+        "format": "uuid",
+        "nullable": true,
+        "type": "string"
+       },
+       "processSectionPublicId": {
+        "default": null,
+        "format": "uuid",
+        "nullable": true,
+        "type": "string"
+       },
+       "projectId": {
+        "format": "uuid",
+        "type": "string"
+       }
+      },
+      "type": "object"
+     }
+    },
+    "required": [
+     "columnIds"
+    ],
+    "type": "object"
+   },
+   "body_required": true,
+   "multipart": false,
+   "paging": null,
+   "destructive": true,
+   "aliases": [],
+   "fallback_name": true,
+   "tags": [
+    "Table"
+   ],
+   "lists": false
+  },
+  {
+   "command": [
+    "table",
     "list-columns"
    ],
    "method": "GET",
@@ -17505,6 +17579,60 @@
     "Table"
    ],
    "lists": true
+  },
+  {
+   "command": [
+    "table",
+    "columns",
+    "delete-check",
+    "create"
+   ],
+   "method": "POST",
+   "path": "/v1/table/{table_id}/columns/delete-check",
+   "operation_id": "CheckTableColumnsDelete",
+   "summary": "Check Whether Columns Can Be Deleted",
+   "description": "Whether the columns can be deleted together, and if not, why. When they can, also the views that use them and the formula columns that would read them as blank. Nothing is changed.",
+   "params": [
+    {
+     "name": "table_id",
+     "flag": "--table-id",
+     "location": "path",
+     "type": "string",
+     "required": true,
+     "description": "UUID of the table containing the columns",
+     "enum": null,
+     "is_array": false
+    }
+   ],
+   "body_fields": [],
+   "body_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "columnIds": {
+      "items": {
+       "format": "uuid",
+       "type": "string"
+      },
+      "maxItems": 500,
+      "minItems": 1,
+      "type": "array"
+     }
+    },
+    "required": [
+     "columnIds"
+    ],
+    "type": "object"
+   },
+   "body_required": true,
+   "multipart": false,
+   "paging": null,
+   "destructive": false,
+   "aliases": [],
+   "fallback_name": true,
+   "tags": [
+    "Table"
+   ],
+   "lists": false
   },
   {
    "command": [
