@@ -1,6 +1,6 @@
 {
- "version": "1.8.0",
- "release": "1.0.1004",
+ "version": "1.9.0",
+ "release": "1.0.1023",
  "operations": [
   {
    "command": [
@@ -17737,6 +17737,53 @@
   {
    "command": [
     "table",
+    "csv-backup",
+    "download",
+    "list"
+   ],
+   "method": "GET",
+   "path": "/v1/table/{table_id}/csv-backup/download",
+   "operation_id": "DownloadTableCSVBackup",
+   "summary": "Download Table CSV Backup",
+   "description": "Get a link that downloads a finished CSV backup's file. The link works for 5 minutes, and can be asked for during the 7 days after the backup was made, by the person who requested it while they are an Owner of the table.\n",
+   "params": [
+    {
+     "name": "table_id",
+     "flag": "--table-id",
+     "location": "path",
+     "type": "string",
+     "required": true,
+     "description": "The UUID of the table the backup is of",
+     "enum": null,
+     "is_array": false
+    },
+    {
+     "name": "token",
+     "flag": "--token",
+     "location": "query",
+     "type": "string",
+     "required": true,
+     "description": "The token in the backup's email link and notification",
+     "enum": null,
+     "is_array": false
+    }
+   ],
+   "body_fields": [],
+   "body_schema": null,
+   "body_required": false,
+   "multipart": false,
+   "paging": null,
+   "destructive": false,
+   "aliases": [],
+   "fallback_name": true,
+   "tags": [
+    "Table"
+   ],
+   "lists": false
+  },
+  {
+   "command": [
+    "table",
     "duplicate"
    ],
    "method": "POST",
@@ -19358,6 +19405,7 @@
       "issues",
       "forms",
       "mail",
+      "mail_attachments",
       "sheets",
       "reviews",
       "members",
@@ -19439,6 +19487,7 @@
        "issues",
        "forms",
        "mail",
+       "mail_attachments",
        "sheets",
        "reviews",
        "members",
@@ -19549,6 +19598,7 @@
       "issues",
       "forms",
       "mail",
+      "mail_attachments",
       "sheets",
       "reviews",
       "members",
@@ -19630,6 +19680,7 @@
        "issues",
        "forms",
        "mail",
+       "mail_attachments",
        "sheets",
        "reviews",
        "members",
