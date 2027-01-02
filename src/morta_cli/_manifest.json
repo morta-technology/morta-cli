@@ -1,6 +1,6 @@
 {
- "version": "1.9.0",
- "release": "1.0.1023",
+ "version": "2.0.0",
+ "release": "1.0.1029",
  "operations": [
   {
    "command": [
@@ -10286,11 +10286,6 @@
          "format": "uuid",
          "type": "string"
         },
-        "retiredScript": {
-         "nullable": true,
-         "readOnly": true,
-         "type": "string"
-        },
         "thousandSeparator": {
          "type": "boolean"
         },
@@ -11263,11 +11258,6 @@
         },
         "required": {
          "type": "boolean"
-        },
-        "retiredScript": {
-         "nullable": true,
-         "readOnly": true,
-         "type": "string"
         },
         "sortOrder": {
          "maximum": 2147483647,
@@ -12414,14 +12404,6 @@
      "enum": null
     },
     {
-     "name": "retiredScript",
-     "flag": "--retired-script",
-     "type": "string",
-     "required": false,
-     "description": "",
-     "enum": null
-    },
-    {
      "name": "sortOrder",
      "flag": "--sort-order",
      "type": "integer",
@@ -12854,11 +12836,6 @@
      "required": {
       "type": "boolean"
      },
-     "retiredScript": {
-      "nullable": true,
-      "readOnly": true,
-      "type": "string"
-     },
      "sortOrder": {
       "maximum": 2147483647,
       "minimum": 0,
@@ -13130,14 +13107,6 @@
      "name": "required",
      "flag": "--required",
      "type": "boolean",
-     "required": false,
-     "description": "",
-     "enum": null
-    },
-    {
-     "name": "retiredScript",
-     "flag": "--retired-script",
-     "type": "string",
      "required": false,
      "description": "",
      "enum": null
@@ -13572,11 +13541,6 @@
      },
      "required": {
       "type": "boolean"
-     },
-     "retiredScript": {
-      "nullable": true,
-      "readOnly": true,
-      "type": "string"
      },
      "sortOrder": {
       "maximum": 2147483647,
@@ -16228,14 +16192,6 @@
      "enum": null
     },
     {
-     "name": "retiredScript",
-     "flag": "--retired-script",
-     "type": "string",
-     "required": false,
-     "description": "",
-     "enum": null
-    },
-    {
      "name": "thousandSeparator",
      "flag": "--thousand-separator",
      "type": "boolean",
@@ -16605,11 +16561,6 @@
      },
      "publicId": {
       "format": "uuid",
-      "type": "string"
-     },
-     "retiredScript": {
-      "nullable": true,
-      "readOnly": true,
       "type": "string"
      },
      "thousandSeparator": {
@@ -16862,14 +16813,6 @@
      "enum": null
     },
     {
-     "name": "retiredScript",
-     "flag": "--retired-script",
-     "type": "string",
-     "required": false,
-     "description": "",
-     "enum": null
-    },
-    {
      "name": "thousandSeparator",
      "flag": "--thousand-separator",
      "type": "boolean",
@@ -17239,11 +17182,6 @@
      },
      "publicId": {
       "format": "uuid",
-      "type": "string"
-     },
-     "retiredScript": {
-      "nullable": true,
-      "readOnly": true,
       "type": "string"
      },
      "thousandSeparator": {
